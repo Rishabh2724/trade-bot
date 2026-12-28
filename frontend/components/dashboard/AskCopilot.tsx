@@ -20,9 +20,9 @@ export default function AskCopilot({ symbol }: { symbol: string }) {
   }
 
   return (
-    <section className="flex flex-col gap-2 border-t border-line pt-3">
-      <span className="text-[10px] tracking-wider text-muted uppercase">
-        Ask TradeCopilot
+    <section className="ask-copilot-section">
+      <span className="ask-copilot-title">
+        Ask the research assistant
       </span>
 
       <form
@@ -30,25 +30,25 @@ export default function AskCopilot({ symbol }: { symbol: string }) {
           event.preventDefault();
           ask(value);
         }}
-        className="flex gap-1.5"
+        className="ask-copilot-form"
       >
         <input
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder={`What is the bias on ${symbol}?`}
           aria-label="Ask TradeCopilot a question"
-          className="min-w-0 flex-1 rounded-md border border-line bg-panel-2 px-2 py-1.5 text-xs text-ink outline-none placeholder:text-muted/60 focus-visible:border-accent"
+          className="ask-copilot-input"
         />
         <button
           type="submit"
           disabled={!value.trim()}
-          className="rounded-md bg-accent px-2.5 py-1.5 text-xs font-semibold text-bg disabled:opacity-40"
+          className="ask-copilot-submit"
         >
           Ask
         </button>
       </form>
 
-      <div className="flex flex-wrap gap-1">
+      <div className="ask-copilot-prompts">
         {[
           `Analyze ${symbol} structure.`,
           "Where is liquidity?",
@@ -58,7 +58,7 @@ export default function AskCopilot({ symbol }: { symbol: string }) {
             key={example}
             type="button"
             onClick={() => ask(example)}
-            className="rounded-full border border-line px-2 py-0.5 text-[10px] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="ask-copilot-prompt"
           >
             {example}
           </button>

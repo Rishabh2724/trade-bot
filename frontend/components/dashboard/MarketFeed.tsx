@@ -32,15 +32,15 @@ export default function MarketFeed({
       loading={feed.loading && rows.every((row) => row.price === null)}
       error={feed.error}
       className={className}
-      bodyClassName="p-0"
+      bodyClassName="panel-body--flush"
     >
-      <table className="w-full border-collapse text-[11px]">
+      <table className="market-table">
         <thead>
           <tr className="text-left text-muted">
             <th className="px-3 py-1.5 font-normal">Asset</th>
-            <th className="px-3 py-1.5 text-right font-normal">Price</th>
-            <th className="px-3 py-1.5 text-right font-normal">24h</th>
-            <th className="hidden px-3 py-1.5 text-right font-normal sm:table-cell">
+            <th className="numeric">Price</th>
+            <th className="numeric">24h</th>
+            <th className="numeric hidden sm:table-cell">
               Volume
             </th>
           </tr>
@@ -60,31 +60,31 @@ export default function MarketFeed({
               >
                 <th
                   scope="row"
-                  className="px-3 py-1.5 text-left font-mono font-normal text-ink"
+                  className="text-left font-mono font-semibold text-ink"
                 >
                   {row.ticker}
                 </th>
 
                 {row.price ? (
                   <>
-                    <td className="px-3 py-1.5 text-right font-mono text-ink">
+                    <td className="numeric text-ink">
                       {formatPrice(row.price.price)}
                     </td>
                     <td
-                      className={`px-3 py-1.5 text-right font-mono ${signClass(
+                      className={`numeric ${signClass(
                         row.price.change_24h,
                       )}`}
                     >
                       {formatPercent(row.price.change_24h)}
                     </td>
-                    <td className="hidden px-3 py-1.5 text-right font-mono text-muted sm:table-cell">
+                    <td className="numeric hidden text-muted sm:table-cell">
                       {formatCompact(row.price.volume_24h)}
                     </td>
                   </>
                 ) : (
                   <td
                     colSpan={3}
-                    className="px-3 py-1.5 text-right text-[10px] text-danger"
+                    className="numeric text-danger"
                   >
                     {/* A per-coin failure stays on its own row. */}
                     {row.error ?? "loading…"}
