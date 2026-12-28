@@ -155,40 +155,57 @@ export default function Chat() {
   }
 
   return (
-    <div className="mx-auto flex h-full min-h-0 max-w-3xl flex-col">
-      {messages.length > 0 ? (
-        <div className="flex shrink-0 justify-end px-4 pt-3">
+    <div className="chat-page">
+      <header className="chat-heading">
+        <div>
+          <p className="eyebrow">Trading research</p>
+          <h1 className="page-title">Research assistant</h1>
+          <p className="page-description">
+            Ask about market structure, price context or trading concepts.
+          </p>
+        </div>
+        {messages.length > 0 ? (
           <button
             type="button"
             onClick={newConversation}
-            className="rounded-md border border-line px-2 py-1 text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="secondary-button"
           >
-            New chat
+            <span aria-hidden>+</span>
+            New conversation
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </header>
 
-      <div
-        ref={scrollRef}
-        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"
-      >
-        {messages.length === 0 && !pending ? (
-          <div className="m-auto max-w-md text-center">
-            <h2 className="text-base font-semibold text-ink">
-              Ask about the market
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              Live analysis comes from the deterministic engine. Trading
-              concepts come from the knowledge base.
+      <div ref={scrollRef} className="chat-stream">
+        {!restored ? (
+          <p className="m-auto text-xs text-muted">Restoring conversation…</p>
+        ) : messages.length === 0 && !pending ? (
+          <div className="chat-welcome">
+            <div className="chat-welcome-mark" aria-hidden>
+              <svg viewBox="0 0 20 20" width="21" height="21" fill="none">
+                <path
+                  d="M3 14.5 7.2 10l3 2.5L17 5.5M12.8 5.5H17v4.2"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <h2 className="chat-welcome-title">A clearer view of the market.</h2>
+            <p className="chat-welcome-copy">
+              Get deterministic market context, then ask follow-up questions.
+              Trading concepts are grounded in the reference library and cited
+              in the answer.
             </p>
 
-            <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+            <div className="prompt-list">
               {EXAMPLES.map((example) => (
                 <button
                   key={example}
                   type="button"
                   onClick={() => submit(example)}
-                  className="rounded-full border border-line px-2.5 py-1 text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
+                  className="prompt-button"
                 >
                   {example}
                 </button>
@@ -199,89 +216,106 @@ export default function Chat() {
           messages.map((message, index) => (
             <div
               key={index}
-              className={`flex flex-col gap-1 ${
-                message.role === "user" ? "items-end" : "items-start"
-              }`}
+              className={`message-row ${message.role === "user" ? "user" : ""}`}
             >
-              <span className="text-[10px] tracking-wider text-muted uppercase">
-                {message.role === "user" ? "You" : "Copilot"}
-              </span>
+              {message.role === "assistant" ? (
+                <span className="message-avatar" aria-hidden>
+                  TC
+                </span>
+              ) : null}
 
-              <div
-                className={`max-w-[85%] rounded-panel px-3 py-2 text-[13px] leading-relaxed whitespace-pre-wrap ${
-                  message.error
-                    ? "border border-danger/40 bg-danger/10 text-danger"
-                    : message.role === "user"
-                      ? "bg-user text-white"
-                      : "border border-line bg-panel text-ink"
-                }`}
-              >
-                {message.content}
-              </div>
+              <div className="message-content">
+                <span className="message-label">
+                  {message.role === "user" ? "You" : "Trade Copilot"}
+                </span>
+                <div
+                  className={`message-bubble ${message.error ? "error" : ""}`}
+                >
+                  {message.content}
+                </div>
 
-              {message.sources && message.sources.length > 0 ? (
-                <details className="max-w-[85%] text-[11px] text-muted">
-                  <summary className="cursor-pointer py-1 hover:text-ink">
-                    {message.sources.length} knowledge-base source
-                    {message.sources.length === 1 ? "" : "s"}
-                  </summary>
+                {message.sources && message.sources.length > 0 ? (
+                  <details className="source-details">
+                    <summary>
+                      References · {message.sources.length} source
+                      {message.sources.length === 1 ? "" : "s"}
+                    </summary>
 
-                  <div className="mt-1 flex flex-col gap-2">
                     {message.sources.map((source, sourceIndex) => (
-                      <div
-                        key={sourceIndex}
-                        className="rounded-md border border-line bg-panel p-2"
-                      >
+                      <div key={sourceIndex} className="source-card">
                         <div className="font-mono text-[10px] text-accent">
                           [{source.source}
                           {source.page != null ? `, p. ${source.page}` : ""}]
                           {source.score != null
-                            ? ` · score ${source.score.toFixed(3)}`
+                            ? ` · relevance ${source.score.toFixed(3)}`
                             : ""}
                         </div>
-                        <div className="mt-1 leading-relaxed text-muted">
-                          {source.text}
-                        </div>
+                        <div className="mt-1.5 text-muted">{source.text}</div>
                       </div>
                     ))}
-                  </div>
-                </details>
+                  </details>
+                ) : null}
+              </div>
+
+              {message.role === "user" ? (
+                <span className="message-avatar" aria-hidden>
+                  YOU
+                </span>
               ) : null}
             </div>
           ))
         )}
 
         {pending ? (
-          <div className="flex flex-col items-start gap-1">
-            <span className="text-[10px] tracking-wider text-muted uppercase">
-              Copilot
+          <div className="message-row">
+            <span className="message-avatar" aria-hidden>
+              TC
             </span>
-            <div className="rounded-panel border border-line bg-panel px-3 py-2 text-[13px] text-muted">
-              Analyzing market…
+            <div className="message-content">
+              <span className="message-label">Trade Copilot</span>
+              <div className="message-bubble text-muted">
+                Building market context…
+              </div>
             </div>
           </div>
         ) : null}
       </div>
 
-      <div className="flex shrink-0 items-end gap-2 border-t border-line bg-panel p-3">
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={input}
-          placeholder="Analyze BTCUSDT on the 15m timeframe…"
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={onKeyDown}
-          disabled={pending}
-          className="max-h-32 min-h-9 flex-1 resize-y rounded-md border border-line bg-panel-2 px-3 py-2 text-[13px] text-ink outline-none placeholder:text-muted/60 focus-visible:border-accent disabled:opacity-60"
-        />
-        <button
-          type="button"
-          onClick={() => submit(input)}
-          disabled={pending || !input.trim()}
-          className="h-9 rounded-md bg-accent px-4 text-[13px] font-semibold text-bg transition-opacity disabled:opacity-40"
-        >
-          Send
-        </button>
+      <div className="chat-composer-wrap">
+        <div className="chat-composer">
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            value={input}
+            placeholder="Ask about BTCUSDT, market structure, liquidity…"
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={onKeyDown}
+            disabled={pending}
+            className="chat-input"
+            aria-label="Your question"
+          />
+          <button
+            type="button"
+            onClick={() => submit(input)}
+            disabled={pending || !input.trim()}
+            className="send-button"
+          >
+            Send
+            <svg aria-hidden viewBox="0 0 16 16" width="14" height="14" fill="none">
+              <path
+                d="M3 8h9m-4-4 4 4-4 4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div className="composer-hint">
+          <span>Enter to send · Shift+Enter for a new line</span>
+          <span>Research context is not financial advice</span>
+        </div>
       </div>
     </div>
   );

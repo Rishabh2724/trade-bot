@@ -34,42 +34,23 @@ export default function Panel({
   children,
 }: PanelProps) {
   return (
-    // min-h-0 is lg-only on purpose. It lets a panel shrink inside the fixed
-    // desktop grid rows, but below lg the rows are auto-sized: a zero minimum
-    // there means the track can be squeezed to nothing by the other panels'
-    // min-heights, which is exactly how this panel collapsed to 2px.
     <section
-      className={`flex flex-col rounded-panel border border-line bg-panel lg:min-h-0 ${className}`}
+      className={`surface-panel ${className}`}
     >
-      <header className="flex shrink-0 items-baseline justify-between gap-2 border-b border-line px-3 py-2">
-        <h2 className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
-          {title}
-        </h2>
+      <header className="panel-header">
+        <h2 className="panel-title">{title}</h2>
 
-        <span className="flex items-baseline gap-2">
+        <span className="panel-meta">
           {stale ? (
-            // Never silently show old numbers as if they were current.
-            <span
-              title={stale}
-              className="rounded-sm bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-amber-400 uppercase"
-            >
+            <span title={stale} className="text-amber-300">
               stale
             </span>
           ) : null}
-          {meta ? (
-            <span className="font-mono text-[10px] text-muted">{meta}</span>
-          ) : null}
+          {meta}
         </span>
       </header>
 
-      {/*
-        The body only fills and scrolls at lg, where the grid rows are a fixed
-        height. Below lg it must size to its own content and let the page
-        scroll. `flex-1` is `flex-basis: 0%`, so together with `min-h-0` the
-        body contributes zero intrinsic height — in an auto grid row that
-        collapsed the tallest panel to 2px.
-      */}
-      <div className={`p-3 lg:min-h-0 lg:flex-1 lg:overflow-auto ${bodyClassName}`}>
+      <div className={`panel-body ${bodyClassName}`}>
         {error ? (
           <p className="text-xs leading-relaxed text-danger">{error}</p>
         ) : loading ? (
@@ -86,11 +67,11 @@ export default function Panel({
 
 function Skeleton() {
   return (
-    <div className="flex flex-col gap-2" aria-hidden>
-      {[70, 90, 50].map((width, index) => (
+    <div className="flex flex-col gap-3" aria-hidden>
+      {[58, 82, 67].map((width, index) => (
         <div
           key={index}
-          className="h-3 animate-pulse rounded bg-panel-2"
+          className="h-3 animate-pulse rounded bg-panel-2/80"
           style={{ width: `${width}%` }}
         />
       ))}

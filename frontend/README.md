@@ -1,6 +1,9 @@
 # Trade Copilot — Frontend
 
-Next.js (App Router) + TypeScript chat UI for the Trade Copilot API.
+Next.js (App Router) + TypeScript dashboard and chat UI for the TradeCopilot API.
+
+See the repository's [architecture guide](../ARCHITECTURE.md) for the complete
+frontend/backend map, request flows, API endpoints, and development notes.
 
 ## Setup
 
@@ -37,12 +40,17 @@ deploying.
 ```text
 app/
   layout.tsx      Root layout
-  page.tsx        Renders <Chat />
+  page.tsx        Market dashboard
+  chat/page.tsx   Chat route
   globals.css     Dark trading theme
 components/
   Chat.tsx        Chat UI: messages, sources, composer
+  dashboard/      Market dashboard cards and TradingView chart
+  shell/          Sidebar and top bar
+  ui/             Shared panel frame
 lib/
-  api.ts          Typed client; mirrors backend/app/schemas/chat.py
+  api.ts          Typed client; mirrors backend chat/analysis schemas
+  hooks.ts        Analysis and watchlist polling
 ```
 
 ## Behaviour

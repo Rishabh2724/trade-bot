@@ -32,7 +32,7 @@ export default function DataPanel({
 }) {
   return (
     <Panel
-      title="Data"
+      title="Indicators & factors"
       loading={loading}
       error={error}
       stale={stale}

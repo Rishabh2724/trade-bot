@@ -13,4 +13,5 @@ pinecone==9.1.0
 pydantic==2.13.5
 pydantic-settings==2.15.0
 python-dotenv==1.2.3
+requests==2.32.5
 uvicorn==0.52.4

@@ -90,13 +90,13 @@ export default function AlertsFeed({
       isEmpty={data !== null && alerts.length === 0}
       empty="No structure breaks or liquidity clusters in this window."
       className={className}
-      bodyClassName="p-0"
+      bodyClassName="panel-body--flush"
     >
       <ul className="divide-y divide-line">
         {alerts.map((alert) => (
           <li
             key={alert.key}
-            className="flex items-baseline gap-2 px-3 py-1.5 text-[11px]"
+            className="flex items-baseline gap-2 px-4 py-3 text-[11px]"
           >
             <span
               aria-hidden

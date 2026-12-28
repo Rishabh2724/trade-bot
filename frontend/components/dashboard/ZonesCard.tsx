@@ -50,68 +50,79 @@ export default function ZonesCard({ data }: { data: AnalysisResponse }) {
   const sellSide = data.confluence.nearest_sell_side_liquidity;
 
   return (
-    <section className="flex flex-col gap-2 border-t border-line pt-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[10px] tracking-wider text-muted uppercase">
-          Key SMC zones
-        </span>
-        <span className="font-mono text-[10px] text-muted">
-          {data.fvg.active_count} active
-        </span>
-      </div>
+    <section className="flex flex-col gap-4">
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[9px] font-semibold tracking-[0.1em] text-muted uppercase">
+            Fair value gaps
+          </span>
+          <span className="font-mono text-[9px] text-muted">
+            {data.fvg.active_count} active
+          </span>
+        </div>
 
-      {zones.length === 0 ? (
-        <p className="text-[11px] text-muted">No unmitigated FVGs.</p>
-      ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="zones-list">
           {zones.map(({ zone, distancePercent, position }, index) => (
             <li
               key={`${zone.formation_index ?? index}-${zone.lower}`}
-              className="flex items-baseline justify-between gap-2 font-mono text-[11px]"
+              className="zone-row"
             >
               <span
-                className={
-                  zone.type === "bullish" ? "text-accent" : "text-danger"
-                }
+                className={`zone-type ${
+                  zone.type === "bullish" ? "demand" : "supply"
+                }`}
               >
                 {zone.type === "bullish" ? "Demand" : "Supply"}
               </span>
-
-              <span className="text-ink">
-                {formatPrice(zone.lower)}–{formatPrice(zone.upper)}
+              <span className="zone-level">
+                {formatPrice(zone.lower)} – {formatPrice(zone.upper)}
               </span>
-
-              <span
-                className={
-                  position === "inside" ? "text-amber-400" : "text-muted"
-                }
-              >
+              <span className="zone-distance">
                 {position === "inside"
-                  ? "in zone"
+                  ? "In range"
                   : formatPercent(distancePercent, 1)}
               </span>
             </li>
           ))}
         </ul>
-      )}
+      </div>
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-line pt-2 font-mono text-[11px]">
-        <dt className="text-muted">Buy-side liq.</dt>
-        <dd className="text-right text-accent">
-          {buySide ? formatPrice(buySide.price) : "—"}
-          {buySide ? (
-            <span className="ml-1 text-muted">×{buySide.touches}</span>
-          ) : null}
-        </dd>
-
-        <dt className="text-muted">Sell-side liq.</dt>
-        <dd className="text-right text-danger">
-          {sellSide ? formatPrice(sellSide.price) : "—"}
-          {sellSide ? (
-            <span className="ml-1 text-muted">×{sellSide.touches}</span>
-          ) : null}
-        </dd>
-      </dl>
+      <div className="liquidity-grid">
+        <LiquidityCard
+          label="Buy-side liquidity"
+          side="buy"
+          price={buySide ? formatPrice(buySide.price) : "—"}
+          touches={buySide?.touches}
+        />
+        <LiquidityCard
+          label="Sell-side liquidity"
+          side="sell"
+          price={sellSide ? formatPrice(sellSide.price) : "—"}
+          touches={sellSide?.touches}
+        />
+      </div>
     </section>
+  );
+}
+
+function LiquidityCard({
+  label,
+  side,
+  price,
+  touches,
+}: {
+  label: string;
+  side: "buy" | "sell";
+  price: string;
+  touches?: number;
+}) {
+  return (
+    <div className={`liquidity-card ${side}`}>
+      <span className="liquidity-label">{label}</span>
+      <span className="liquidity-price">{price}</span>
+      <span className="liquidity-meta">
+        {touches == null ? "No cluster detected" : `${touches} level touches`}
+      </span>
+    </div>
   );
 }
